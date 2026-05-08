@@ -1,223 +1,640 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Brainies — Welcome</title>
-<!-- PERF: preconnect cuts DNS+TCP handshake time for font CDN -->
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<!-- PERF: only 2 weights used (400,700). Dropped 600 — saves ~12 KB -->
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Sora:wght@700;800&display=swap" rel="stylesheet"/>
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#0b0d0f;--bg2:#141618;--bg3:#1e2124;
-  --border:#2c2f33;--border2:#3d4247;
-  --text:#f0f2f4;--text2:#8b949e;
-  --green:#3ddc84;--green-dim:rgba(61,220,132,.12);
-  --radius:14px;
-}
-body.light{
-  --bg:#f4f6f8;--bg2:#ffffff;--bg3:#edf0f3;
-  --border:#dde1e7;--border2:#bcc3cc;
-  --text:#1a1d21;--text2:#596475;
-  --green:#1a9e56;--green-dim:rgba(26,158,86,.10);
-}
-body{
-  font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);
-  min-height:100vh;display:flex;align-items:center;
-  justify-content:center;padding:1.25rem;
-  /* PERF: only transition bg+color, not "all" */
-  transition:background .2s,color .2s;
-}
-
-/* PERF: voice bar uses transform (GPU layer) not top/display toggle */
-.voice-bar{
-  position:fixed;top:0;left:0;right:0;
-  background:#0a1a0a;border-bottom:2px solid var(--green);
-  padding:.5rem 1.2rem;display:flex;align-items:center;gap:.7rem;
-  font-size:.8rem;color:var(--green);z-index:100;
-  transform:translateY(-100%);
-  transition:transform .25s ease;
-  will-change:transform;
-}
-.voice-bar.show{transform:translateY(0)}
-.vbar-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;animation:vbp 1.4s ease infinite}
-@keyframes vbp{0%,100%{opacity:1}50%{opacity:.3}}
-.vbar-label{font-weight:700;font-size:.78rem}
-.vbar-heard{margin-left:.4rem;font-style:italic;color:rgba(61,220,132,.65);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.vbar-off{margin-left:auto;background:transparent;border:1px solid rgba(61,220,132,.4);color:var(--green);border-radius:5px;padding:.12rem .45rem;font-size:.7rem;cursor:pointer;font-family:'DM Sans',sans-serif}
-
-.card{
-  background:var(--bg2);border:1px solid var(--border);
-  border-radius:var(--radius);padding:2.1rem;
-  width:min(510px,100%);position:relative;margin-top:2.5rem;
-}
-/* PERF: transition only border-color, not all */
-.theme-btn{
-  position:absolute;top:1.1rem;right:1.1rem;width:34px;height:34px;border-radius:50%;
-  border:1px solid var(--border2);background:var(--bg3);
-  color:var(--text2);cursor:pointer;font-size:.85rem;
-  display:flex;align-items:center;justify-content:center;
-  transition:border-color .15s;
-}
-.theme-btn:hover{border-color:var(--green)}
-.logo{display:flex;align-items:center;gap:.65rem;margin-bottom:.2rem}
-.logo-icon{font-size:1.7rem}
-.logo-text{font-family:'Sora',sans-serif;font-size:1.5rem;color:var(--green)}
-.tagline{font-size:.8rem;color:var(--text2);margin-bottom:1.4rem}
-
-.blind-hero{display:none;background:var(--green-dim);border:2px solid var(--green);border-radius:9px;padding:.9rem 1.1rem;margin-bottom:1.1rem;font-size:.86rem;line-height:1.7;color:var(--text)}
-.blind-hero.show{display:block}
-.blind-hero strong{color:var(--green);display:block;font-size:.9rem;margin-bottom:.25rem}
-
-.vcmds{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:.8rem .95rem;margin-bottom:1rem;font-size:.78rem;line-height:1.85;color:var(--text2)}
-.vcmds strong{color:var(--green);display:block;margin-bottom:.15rem;font-size:.8rem}
-.vcmds code{background:var(--bg);border:1px solid var(--border2);border-radius:4px;padding:.04rem .32rem;color:var(--text);font-size:.74rem}
-
-/* PERF: mic pulse via transform+opacity only — no box-shadow animation */
-.mic-area{text-align:center;margin-bottom:.7rem}
-.mic{
-  width:76px;height:76px;border-radius:50%;
-  background:var(--bg3);border:2px solid var(--border2);
-  font-size:1.9rem;cursor:pointer;
-  display:inline-flex;align-items:center;justify-content:center;
-  position:relative;
-  transition:border-color .15s,background .15s;
-}
-.mic:hover{border-color:var(--green);background:var(--green-dim)}
-.mic.on{border-color:var(--green);background:var(--green-dim)}
-.mic.on::after{
-  content:'';position:absolute;inset:-5px;border-radius:50%;
-  border:2px solid var(--green);
-  animation:micRing .9s ease infinite;pointer-events:none;
-}
-@keyframes micRing{0%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
-.mic-badge{
-  position:absolute;bottom:-2px;right:-2px;
-  background:var(--green);color:#000;border-radius:50%;
-  width:20px;height:20px;font-size:.58rem;font-weight:700;
-  display:none;align-items:center;justify-content:center;border:2px solid var(--bg2);
-}
-.mic.always-on .mic-badge{display:flex}
-.mic-msg{font-size:.76rem;margin-top:.45rem;min-height:1.1rem;color:var(--text2)}
-.mic-msg.live{color:var(--green)}.mic-msg.err{color:#f87171}
-
-.heard{display:none;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:.5rem .75rem;font-size:.81rem;color:var(--text2);font-style:italic;margin:.5rem 0 .7rem;min-height:1.8rem}
-.heard.show{display:block}
-.mic-blocked{display:none;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.3);border-radius:7px;padding:.7rem .95rem;font-size:.78rem;color:#f87171;margin-bottom:.7rem;line-height:1.5}
-.mic-blocked.show{display:block}
-.mic-blocked strong{display:block;margin-bottom:.2rem}
-
-.hints{display:flex;flex-wrap:wrap;gap:.28rem;margin-bottom:1.1rem}
-.hint{font-size:.65rem;padding:.15rem .45rem;border-radius:20px;background:var(--green-dim);border:1px solid rgba(61,220,132,.22);color:var(--green)}
-
-.sep{display:flex;align-items:center;gap:.55rem;margin:.8rem 0}
-.sep hr{flex:1;border:none;border-top:1px solid var(--border)}
-.sep span{font-size:.7rem;color:var(--text2)}
-
-.field-label{display:block;font-size:.76rem;color:var(--text2);margin-bottom:.28rem;font-weight:700}
-.field-label span{color:#f87171}
-.name-wrap{position:relative;margin-bottom:.22rem}
-.name-wrap input{
-  width:100%;padding:.68rem 2.8rem .68rem .85rem;
-  background:var(--bg3);border:1px solid var(--border2);border-radius:8px;
-  color:var(--text);font-size:.9rem;outline:none;
-  font-family:'DM Sans',sans-serif;transition:border-color .15s;
-}
-.name-wrap input:focus{border-color:var(--green)}
-.name-wrap input::placeholder{color:var(--text2);opacity:.55}
-.name-wrap input.err-field{border-color:#f87171}
-.name-mic{
-  position:absolute;right:.55rem;top:50%;transform:translateY(-50%);
-  width:28px;height:28px;border-radius:50%;border:1px solid var(--border2);
-  background:var(--bg);color:var(--text2);cursor:pointer;
-  font-size:.95rem;display:flex;align-items:center;justify-content:center;
-  transition:border-color .12s,color .12s;
-}
-.name-mic:hover{border-color:var(--green);color:var(--green)}
-.name-mic.on{border-color:var(--green);color:var(--green);background:var(--green-dim)}
-
-.field-err{font-size:.71rem;color:#f87171;margin-bottom:.8rem;display:none}
-.field-err.show{display:block}
-
-.profile-lbl{font-size:.76rem;color:var(--text2);font-weight:700;margin-bottom:.55rem;display:block}
-.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:1.3rem}
-.pb{
-  padding:.75rem .35rem;border:1.5px solid var(--border);border-radius:9px;
-  background:var(--bg3);color:var(--text2);cursor:pointer;
-  font-size:.73rem;text-align:center;font-family:'DM Sans',sans-serif;
-  transition:border-color .12s,background .12s,color .12s;
-}
-.pb:hover{border-color:var(--green);background:var(--green-dim)}
-.pb.sel{border-color:var(--green);background:var(--green-dim);color:var(--green);font-weight:700}
-.pb .ic{font-size:1.25rem;display:block;margin-bottom:.22rem}
-
-.a11y-row{display:flex;gap:.45rem;margin-bottom:.9rem}
-.a11y-btn{
-  flex:1;padding:.48rem;border-radius:7px;border:1px solid var(--border);
-  background:var(--bg3);color:var(--text2);cursor:pointer;
-  font-family:'DM Sans',sans-serif;font-size:.78rem;
-  transition:border-color .12s,color .12s;
-}
-.a11y-btn:hover{border-color:var(--green);color:var(--green)}
-
-.go{
-  width:100%;padding:.82rem;background:var(--green);color:#000;
-  font-size:.93rem;font-weight:700;border:none;border-radius:9px;
-  cursor:pointer;font-family:'Sora',sans-serif;
-  transition:background .15s,transform .08s;
-  display:flex;align-items:center;justify-content:center;gap:.45rem;
-}
-.go:hover:not(:disabled){background:#2ec870;transform:translateY(-1px)}
-.go:disabled{background:var(--bg3);color:var(--text2);cursor:not-allowed;transform:none}
-.spin{display:none;width:15px;height:15px;border:2px solid rgba(0,0,0,.2);border-top-color:#000;border-radius:50%;animation:sp .5s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Brainies - AI-powered adaptive learning for every student. Join millions of students learning in a way that works for them.">
+  <title>Brainies - Welcome</title>
+  
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Shared Design System -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <style>
+    /* Welcome Page Specific Styles */
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: var(--space-6);
+      background: var(--bg-primary);
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    /* Ambient glow effect */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -30%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1000px;
+      height: 1000px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    /* Voice status bar */
+    .voice-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--accent-primary);
+      padding: var(--space-3) var(--space-6);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: 0.8125rem;
+      color: var(--accent-secondary);
+      z-index: 100;
+      transform: translateY(-100%);
+      transition: transform 0.25s ease;
+    }
+    
+    .voice-bar.show {
+      transform: translateY(0);
+    }
+    
+    .voice-bar-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      animation: pulse 1.4s ease infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    
+    .voice-bar-label {
+      font-weight: 600;
+    }
+    
+    .voice-bar-heard {
+      color: var(--text-tertiary);
+      font-style: italic;
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .voice-bar-btn {
+      margin-left: auto;
+      padding: var(--space-1) var(--space-3);
+      background: transparent;
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-sm);
+      color: var(--accent-primary);
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all var(--transition-fast);
+    }
+    
+    .voice-bar-btn:hover {
+      background: var(--accent-glow);
+    }
+    
+    /* Main welcome card */
+    .welcome-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-xl);
+      padding: var(--space-10);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    /* Theme toggle */
+    .theme-toggle {
+      position: absolute;
+      top: var(--space-5);
+      right: var(--space-5);
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      color: var(--text-secondary);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+    }
+    
+    .theme-toggle:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+    
+    /* Logo section */
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+    
+    .logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    
+    .logo-text {
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-tertiary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .tagline {
+      font-size: 0.875rem;
+      color: var(--text-tertiary);
+      margin-bottom: var(--space-8);
+    }
+    
+    /* Blind mode hero */
+    .blind-hero {
+      display: none;
+      background: var(--accent-glow);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      margin-bottom: var(--space-5);
+      font-size: 0.875rem;
+      line-height: 1.7;
+    }
+    
+    .blind-hero.show {
+      display: block;
+    }
+    
+    .blind-hero strong {
+      color: var(--accent-primary);
+      display: block;
+      margin-bottom: var(--space-1);
+    }
+    
+    /* Voice commands box */
+    .voice-cmds {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      margin-bottom: var(--space-5);
+      font-size: 0.8125rem;
+      line-height: 1.85;
+      color: var(--text-secondary);
+    }
+    
+    .voice-cmds strong {
+      color: var(--accent-primary);
+      display: block;
+      margin-bottom: var(--space-2);
+      font-size: 0.875rem;
+    }
+    
+    .voice-cmds code {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-secondary);
+      border-radius: var(--radius-sm);
+      padding: 0.1rem 0.4rem;
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', monospace;
+    }
+    
+    /* Microphone area */
+    .mic-area {
+      text-align: center;
+      margin-bottom: var(--space-4);
+    }
+    
+    .mic-btn {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-full);
+      background: var(--bg-tertiary);
+      border: 2px solid var(--border-secondary);
+      font-size: 2rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all var(--transition-fast);
+    }
+    
+    .mic-btn:hover {
+      border-color: var(--accent-primary);
+      background: var(--accent-glow);
+    }
+    
+    .mic-btn.active {
+      border-color: var(--accent-primary);
+      background: var(--accent-glow);
+    }
+    
+    .mic-btn.active::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--accent-primary);
+      animation: mic-ring 0.9s ease infinite;
+      pointer-events: none;
+    }
+    
+    @keyframes mic-ring {
+      0% { opacity: 0.7; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+    
+    .mic-status {
+      font-size: 0.8125rem;
+      margin-top: var(--space-3);
+      min-height: 1.25rem;
+      color: var(--text-secondary);
+    }
+    
+    .mic-status.live {
+      color: var(--accent-primary);
+    }
+    
+    .mic-status.error {
+      color: var(--error);
+    }
+    
+    /* Heard speech display */
+    .heard {
+      display: none;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-md);
+      padding: var(--space-3) var(--space-4);
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-style: italic;
+      margin: var(--space-3) 0 var(--space-4);
+      min-height: 1.8rem;
+    }
+    
+    .heard.show {
+      display: block;
+    }
+    
+    /* Mic blocked warning */
+    .mic-blocked {
+      display: none;
+      background: var(--error-dim);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      border-radius: var(--radius-md);
+      padding: var(--space-4);
+      font-size: 0.8125rem;
+      color: var(--error);
+      margin-bottom: var(--space-4);
+      line-height: 1.5;
+    }
+    
+    .mic-blocked.show {
+      display: block;
+    }
+    
+    .mic-blocked strong {
+      display: block;
+      margin-bottom: var(--space-1);
+    }
+    
+    /* Hints */
+    .hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      margin-bottom: var(--space-5);
+      justify-content: center;
+    }
+    
+    .hint {
+      font-size: 0.6875rem;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full);
+      background: var(--accent-glow);
+      border: 1px solid var(--border-accent);
+      color: var(--accent-secondary);
+    }
+    
+    /* Separator */
+    .separator {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin: var(--space-5) 0;
+    }
+    
+    .separator hr {
+      flex: 1;
+      border: none;
+      border-top: 1px solid var(--border-primary);
+    }
+    
+    .separator span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    
+    /* A11y quick options */
+    .a11y-row {
+      display: flex;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+    
+    .a11y-quick-btn {
+      flex: 1;
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-primary);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      transition: all var(--transition-fast);
+    }
+    
+    .a11y-quick-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+    
+    /* Form fields */
+    .field-label {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-2);
+      font-weight: 500;
+    }
+    
+    .field-label span {
+      color: var(--error);
+    }
+    
+    .name-input-wrap {
+      position: relative;
+      margin-bottom: var(--space-1);
+    }
+    
+    .name-input-wrap input {
+      width: 100%;
+      padding: var(--space-4) 3rem var(--space-4) var(--space-4);
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-secondary);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-size: 0.9375rem;
+      outline: none;
+      font-family: var(--font-sans);
+      transition: border-color var(--transition-fast);
+    }
+    
+    .name-input-wrap input:focus {
+      border-color: var(--accent-primary);
+    }
+    
+    .name-input-wrap input::placeholder {
+      color: var(--text-muted);
+    }
+    
+    .name-input-wrap input.error {
+      border-color: var(--error);
+    }
+    
+    .name-mic-btn {
+      position: absolute;
+      right: var(--space-2);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-secondary);
+      background: var(--bg-primary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition-fast);
+    }
+    
+    .name-mic-btn:hover,
+    .name-mic-btn.active {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+      background: var(--accent-glow);
+    }
+    
+    .field-error {
+      font-size: 0.75rem;
+      color: var(--error);
+      margin-bottom: var(--space-4);
+      display: none;
+    }
+    
+    .field-error.show {
+      display: block;
+    }
+    
+    /* Profile selection */
+    .profile-label {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: var(--space-3);
+      display: block;
+    }
+    
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-3);
+      margin-bottom: var(--space-6);
+    }
+    
+    .profile-btn {
+      padding: var(--space-4) var(--space-2);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-md);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 0.75rem;
+      text-align: center;
+      font-family: var(--font-sans);
+      transition: all var(--transition-fast);
+    }
+    
+    .profile-btn:hover {
+      border-color: var(--accent-primary);
+      background: var(--accent-glow);
+    }
+    
+    .profile-btn.selected {
+      border-color: var(--accent-primary);
+      background: var(--accent-glow);
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+    
+    .profile-btn .icon {
+      font-size: 1.5rem;
+      display: block;
+      margin-bottom: var(--space-2);
+    }
+    
+    /* Enter button */
+    .enter-btn {
+      width: 100%;
+      padding: var(--space-4);
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: var(--font-display);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      transition: all var(--transition-fast);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    
+    .enter-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+    
+    .enter-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    .spinner {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #ffffff;
+      border-radius: var(--radius-full);
+      animation: spin 0.5s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Responsive */
+    @media (max-width: 480px) {
+      .welcome-card {
+        padding: var(--space-6);
+        border-radius: var(--radius-lg);
+      }
+      
+      .profile-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .logo-text {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<div class="voice-bar" id="voice-bar">
-  <div class="vbar-dot"></div>
-  <span class="vbar-label">🎙️ Listening</span>
-  <span class="vbar-heard" id="vbar-heard"></span>
-  <button class="vbar-off" id="vbar-off" onclick="toggleMic()">Pause</button>
+<!-- Voice status bar -->
+<div class="voice-bar" id="voice-bar" role="status" aria-live="polite">
+  <div class="voice-bar-dot" aria-hidden="true"></div>
+  <span class="voice-bar-label">Listening</span>
+  <span class="voice-bar-heard" id="vbar-heard"></span>
+  <button class="voice-bar-btn" id="vbar-off" onclick="toggleMic()">Pause</button>
 </div>
 
-<div class="card">
-  <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">🌙</button>
-
+<!-- Main welcome card -->
+<div class="welcome-card" role="main">
+  <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()" aria-label="Toggle theme">
+    <span aria-hidden="true">&#9789;</span>
+  </button>
+  
   <div class="logo">
-    <span class="logo-icon">🧠</span>
+    <div class="logo-icon" aria-hidden="true">&#129504;</div>
     <span class="logo-text">Brainies</span>
   </div>
-  <p class="tagline">Adaptive learning for every student · Datathon 2026</p>
-
-  <div class="blind-hero" id="blind-hero">
-    <strong>👁️ Blind mode — voice navigation always on</strong>
-    Speak naturally at any time. Say <em>"my name is [name]"</em> → <em>"blind"</em> → <em>"enter"</em>.
+  <p class="tagline">Adaptive learning for every student</p>
+  
+  <!-- Blind mode hero -->
+  <div class="blind-hero" id="blind-hero" aria-live="polite">
+    <strong>Blind mode - voice navigation always on</strong>
+    Speak naturally at any time. Say "my name is [name]" then "blind" then "enter".
   </div>
-
-  <div class="vcmds">
-    <strong>🎙️ Voice guide — just speak:</strong>
-    Step 1: <code>"blind"</code> / <code>"dyslexic"</code> / <code>"ADHD"</code> / <code>"deaf"</code> / <code>"motor"</code> / <code>"standard"</code><br/>
-    Step 2: <code>"my name is Priya"</code><br/>
-    Step 3: <code>"enter"</code> or click the button · <code>"repeat"</code> to hear again · <code>"stop"</code>
+  
+  <!-- Voice commands guide -->
+  <div class="voice-cmds">
+    <strong>Voice guide - just speak:</strong>
+    Step 1: <code>blind</code> / <code>dyslexic</code> / <code>ADHD</code> / <code>deaf</code> / <code>motor</code> / <code>standard</code><br>
+    Step 2: <code>my name is Priya</code><br>
+    Step 3: <code>enter</code> or click the button
   </div>
-
+  
+  <!-- Microphone area -->
   <div class="mic-area">
-    <button class="mic" id="mic" onclick="toggleMic()" aria-label="Voice navigation — click to activate">
-      🎤
+    <button class="mic-btn" id="mic" onclick="toggleMic()" aria-label="Voice navigation - click to activate">
+      <span aria-hidden="true">&#127908;</span>
     </button>
-    <div class="mic-msg" id="msg">🎤 Preparing voice…</div>
+    <div class="mic-status" id="msg">Preparing voice...</div>
   </div>
+  
   <div class="heard" id="heard" aria-live="polite"></div>
+  
   <div class="mic-blocked" id="mic-blocked">
-    <strong>🔒 Microphone blocked</strong>
-    Click 🔒 in your address bar → Site settings → Microphone → Allow → Refresh.
+    <strong>Microphone blocked</strong>
+    Click the lock icon in your address bar, go to Site settings, set Microphone to Allow, then refresh.
   </div>
-
+  
+  <!-- Voice hints -->
   <div class="hints">
     <span class="hint">say "blind"</span>
     <span class="hint">say "dyslexic"</span>
@@ -226,35 +643,59 @@ body{
     <span class="hint">say "motor"</span>
     <span class="hint">say "standard"</span>
   </div>
-
-  <div class="sep"><hr/><span>or fill below</span><hr/></div>
-
+  
+  <div class="separator">
+    <hr>
+    <span>or fill below</span>
+    <hr>
+  </div>
+  
+  <!-- Accessibility quick options -->
   <div class="a11y-row">
-    <button class="a11y-btn" onclick="changeFontSize(2)">A+ Bigger</button>
-    <button class="a11y-btn" onclick="changeFontSize(-2)">A− Smaller</button>
+    <button class="a11y-quick-btn" onclick="changeFontSize(2)">A+ Bigger</button>
+    <button class="a11y-quick-btn" onclick="changeFontSize(-2)">A- Smaller</button>
   </div>
-
+  
+  <!-- Name field -->
   <label class="field-label" for="uname">Your name <span>*</span></label>
-  <div class="name-wrap">
-    <input type="text" id="uname" placeholder='Type or say "my name is ..."'
-           oninput="onName()" autocomplete="name" aria-required="true"/>
-    <button class="name-mic" id="name-mic" onclick="toggleNameMic()" title="Dictate name" aria-label="Dictate name">🎤</button>
+  <div class="name-input-wrap">
+    <input type="text" id="uname" placeholder="Type or say 'my name is ...'" 
+           oninput="onName()" autocomplete="name" aria-required="true">
+    <button class="name-mic-btn" id="name-mic" onclick="toggleNameMic()" 
+            title="Dictate name" aria-label="Dictate name">
+      <span aria-hidden="true">&#127908;</span>
+    </button>
   </div>
-  <div class="field-err" id="name-err">Please say or type your name to continue.</div>
-
-  <span class="profile-lbl">Your accessibility profile</span>
-  <div class="pgrid" role="group" aria-label="Accessibility profiles">
-    <button class="pb" data-p="blind"    onclick="pick(this)" aria-pressed="false"><span class="ic">👁️</span>Blind</button>
-    <button class="pb" data-p="dyslexic" onclick="pick(this)" aria-pressed="false"><span class="ic">📖</span>Dyslexic</button>
-    <button class="pb" data-p="adhd"     onclick="pick(this)" aria-pressed="false"><span class="ic">🎯</span>ADHD</button>
-    <button class="pb" data-p="deaf"     onclick="pick(this)" aria-pressed="false"><span class="ic">🤟</span>Deaf</button>
-    <button class="pb" data-p="motor"    onclick="pick(this)" aria-pressed="false"><span class="ic">🖐️</span>Motor</button>
-    <button class="pb" data-p="standard" onclick="pick(this)" id="std-btn" aria-pressed="true"><span class="ic">✨</span>Standard</button>
+  <div class="field-error" id="name-err">Please say or type your name to continue.</div>
+  
+  <!-- Profile selection -->
+  <span class="profile-label">Your accessibility profile</span>
+  <div class="profile-grid" role="group" aria-label="Accessibility profiles">
+    <button class="profile-btn" data-p="blind" onclick="pick(this)" aria-pressed="false">
+      <span class="icon" aria-hidden="true">&#128065;</span>Blind
+    </button>
+    <button class="profile-btn" data-p="dyslexic" onclick="pick(this)" aria-pressed="false">
+      <span class="icon" aria-hidden="true">&#128214;</span>Dyslexic
+    </button>
+    <button class="profile-btn" data-p="adhd" onclick="pick(this)" aria-pressed="false">
+      <span class="icon" aria-hidden="true">&#127919;</span>ADHD
+    </button>
+    <button class="profile-btn" data-p="deaf" onclick="pick(this)" aria-pressed="false">
+      <span class="icon" aria-hidden="true">&#129311;</span>Deaf
+    </button>
+    <button class="profile-btn" data-p="motor" onclick="pick(this)" aria-pressed="false">
+      <span class="icon" aria-hidden="true">&#9995;</span>Motor
+    </button>
+    <button class="profile-btn selected" data-p="standard" onclick="pick(this)" id="std-btn" aria-pressed="true">
+      <span class="icon" aria-hidden="true">&#10024;</span>Standard
+    </button>
   </div>
-
-  <button class="go" id="go-btn" onclick="enter()" disabled>
-    <span id="go-txt">Enter Brainies →</span>
-    <span class="spin" id="spin"></span>
+  
+  <!-- Enter button -->
+  <button class="enter-btn" id="go-btn" onclick="enter()" disabled>
+    <span id="go-txt">Enter Brainies</span>
+    <span class="spinner" id="spin"></span>
+    <span aria-hidden="true">&#8594;</span>
   </button>
 </div>
 
@@ -262,15 +703,17 @@ body{
 const API = '';
 let prof = 'standard', fs = 16;
 
-/* ── TTS
-   FIXED: removed cancel-before-every-speak pattern (caused 200-300ms stutter).
-   Only cancel if something is actively playing. Queue new utterances cleanly. */
+/* ═══════════════════════════════════════════════════════════
+   TTS - Queue-based, stutter-free
+═══════════════════════════════════════════════════════════ */
 let _ttsQ = [], _ttsBusy = false;
+
 function speak(t, cb) {
   if (!('speechSynthesis' in window)) { if (cb) cb(); return; }
   _ttsQ.push({ t, cb });
   if (!_ttsBusy) _ttsDrain();
 }
+
 function _ttsDrain() {
   if (!_ttsQ.length) { _ttsBusy = false; return; }
   _ttsBusy = true;
@@ -279,12 +722,10 @@ function _ttsDrain() {
     window.speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(t);
   u.lang = 'en-IN'; u.rate = 1.0; u.volume = 1;
-  // Stop mic while app is speaking — prevents mic hearing TTS output
   u.onstart = () => {
     if (voiceActive && recog) { try { recog.stop(); } catch {} }
     clearTimeout(restartTimer);
   };
-  // Restart mic only after speech has fully finished
   u.onend = () => {
     _ttsBusy = false;
     if (cb) cb();
@@ -299,70 +740,65 @@ function _ttsDrain() {
   };
   window.speechSynthesis.speak(u);
 }
+
 function stopSpeak() {
   _ttsQ = []; _ttsBusy = false;
   window.speechSynthesis.cancel();
-  if (!voicePaused) scheduleRestart(150); // resume mic when speech force-stopped
+  if (!voicePaused) scheduleRestart(150);
 }
 
-/* ── VOICE ENGINE
-   FIXED:
-   • interimResults=false  → was true: fired onresult on every syllable → DOM thrash
-   • maxAlternatives=1     → was 3: 3× CPU per utterance for zero benefit
-   • restart gap 80ms      → was 200ms: cuts dead silence between sessions
-   • no-speech restarts in 80ms, real errors in 600ms
-   • nameRecog also fixed (was interimResults=true) */
+/* ═══════════════════════════════════════════════════════════
+   VOICE ENGINE
+═══════════════════════════════════════════════════════════ */
 let recog = null, voiceActive = false, voicePaused = false, restartTimer = null;
 
 function startVoice() {
   if (voicePaused || voiceActive) return;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { setMsg('Voice needs Chrome', 'err'); return; }
-
+  if (!SR) { setMsg('Voice needs Chrome', 'error'); return; }
+  
   recog = new SR();
   recog.lang = 'en-IN';
   recog.continuous = false;
-  recog.interimResults = false;   // ← was true: huge perf fix
-  recog.maxAlternatives = 1;      // ← was 3
-
+  recog.interimResults = false;
+  recog.maxAlternatives = 1;
+  
   recog.onstart = () => {
     voiceActive = true;
-    document.getElementById('mic').className = 'mic on';
-    document.getElementById('mic').textContent = '🎙️';
-    document.getElementById('voice-bar').className = 'voice-bar show';
-    setMsg('🎙️ Listening — speak anytime', 'live');
+    document.getElementById('mic').classList.add('active');
+    document.getElementById('voice-bar').classList.add('show');
+    setMsg('Listening - speak anytime', 'live');
   };
-
+  
   recog.onresult = (e) => {
-    // Only process final results — no interim processing
     let final = '';
     for (let i = e.resultIndex; i < e.results.length; i++)
       if (e.results[i].isFinal) final += e.results[i][0].transcript;
     if (!final) return;
     const heard = final.trim();
-    document.getElementById('heard').className = 'heard show';
-    document.getElementById('heard').textContent = '🎤 ' + heard;
+    document.getElementById('heard').classList.add('show');
+    document.getElementById('heard').textContent = heard;
     document.getElementById('vbar-heard').textContent = heard;
     onCommand(heard.toLowerCase());
   };
-
+  
   recog.onerror = (e) => {
     voiceActive = false;
     if (e.error === 'not-allowed') {
-      document.getElementById('mic').className = 'mic';
-      document.getElementById('mic-blocked').className = 'mic-blocked show';
-      document.getElementById('voice-bar').className = 'voice-bar';
-      setMsg('Microphone blocked', 'err');
+      document.getElementById('mic').classList.remove('active');
+      document.getElementById('mic-blocked').classList.add('show');
+      document.getElementById('voice-bar').classList.remove('show');
+      setMsg('Microphone blocked', 'error');
       voicePaused = true; return;
     }
     scheduleRestart(e.error === 'no-speech' ? 80 : 600);
   };
-
+  
   recog.onend = () => {
     voiceActive = false;
-    scheduleRestart(80); // ← was 200ms
+    scheduleRestart(80);
   };
-
+  
   try { recog.start(); } catch { scheduleRestart(800); }
 }
 
@@ -382,8 +818,8 @@ function toggleMic() {
     clearTimeout(restartTimer);
     if (recog) { try { recog.stop(); } catch {} }
     voiceActive = false;
-    document.getElementById('mic').className = 'mic';
-    document.getElementById('voice-bar').className = 'voice-bar';
+    document.getElementById('mic').classList.remove('active');
+    document.getElementById('voice-bar').classList.remove('show');
     document.getElementById('vbar-off').textContent = 'Resume';
     setMsg('Voice paused. Click mic to resume.', '');
     stopSpeak();
@@ -393,25 +829,28 @@ function toggleMic() {
 function setMsg(m, cls) {
   const el = document.getElementById('msg');
   el.textContent = m;
-  el.className = 'mic-msg' + (cls ? ' ' + cls : '');
+  el.className = 'mic-status' + (cls ? ' ' + cls : '');
 }
 
-/* ── NAME MIC — FIXED: interimResults=false */
+/* ═══════════════════════════════════════════════════════════
+   NAME MIC
+═══════════════════════════════════════════════════════════ */
 let nameRecog = null, nameRecogOn = false;
+
 function toggleNameMic() {
   if (nameRecogOn) {
     nameRecogOn = false;
     if (nameRecog) { try { nameRecog.stop(); } catch {} }
-    document.getElementById('name-mic').className = 'name-mic'; return;
+    document.getElementById('name-mic').classList.remove('active'); return;
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
   nameRecog = new SR();
   nameRecog.lang = 'en-IN';
   nameRecog.continuous = false;
-  nameRecog.interimResults = false; // ← was true
-  nameRecog.maxAlternatives = 1;    // ← was default (3)
-  nameRecog.onstart = () => { nameRecogOn = true; document.getElementById('name-mic').className = 'name-mic on'; };
+  nameRecog.interimResults = false;
+  nameRecog.maxAlternatives = 1;
+  nameRecog.onstart = () => { nameRecogOn = true; document.getElementById('name-mic').classList.add('active'); };
   nameRecog.onresult = (e) => {
     const t = e.results[0][0].transcript;
     const clean = t.replace(/^(my name is|i am|i'm|call me|name is)\s*/i, '').trim();
@@ -419,22 +858,19 @@ function toggleNameMic() {
     document.getElementById('uname').value = cap;
     onName();
     nameRecogOn = false;
-    document.getElementById('name-mic').className = 'name-mic';
+    document.getElementById('name-mic').classList.remove('active');
     _step = 2; speak('Welcome ' + cap + '! Entering now.', enter);
   };
-  nameRecog.onerror = nameRecog.onend = () => { nameRecogOn = false; document.getElementById('name-mic').className = 'name-mic'; };
+  nameRecog.onerror = nameRecog.onend = () => { nameRecogOn = false; document.getElementById('name-mic').classList.remove('active'); };
   nameRecog.start();
   speak('Say your name.');
 }
 
-/* ── ONBOARDING STEP TRACKER
-   Step 0 → ask profile  (situation first)
-   Step 1 → ask name     (after profile chosen)
-   Step 2 → ready to enter
-*/
-let _step = 0; // 0 = need profile, 1 = need name, 2 = ready
+/* ═══════════════════════════════════════════════════════════
+   ONBOARDING STEPS
+═══════════════════════════════════════════════════════════ */
+let _step = 0;
 
-/* ── COMMAND HANDLER */
 const PMAP = {
   blind:    ['blind','visually impaired','cannot see','low vision'],
   dyslexic: ['dyslexic','dyslexia','reading difficulty'],
@@ -446,145 +882,157 @@ const PMAP = {
 
 function onCommand(txt) {
   if (/\b(stop|quiet|silence|cancel)\b/.test(txt)) { stopSpeak(); return; }
-  if (/\b(repeat|help|instructions)\b/.test(txt))  { speakStep(); return; }
-
+  if (/\b(repeat|help|instructions)\b/.test(txt)) { speakStep(); return; }
   if (/bigger|increase/.test(txt)) { changeFontSize(2); speak('Bigger.'); return; }
   if (/smaller|decrease/.test(txt)) { changeFontSize(-2); speak('Smaller.'); return; }
-
-  // ── STEP 0: waiting for profile ──
+  
   if (_step === 0) {
     for (const [p, words] of Object.entries(PMAP)) {
       if (words.some(w => txt.includes(w))) {
-        pick(document.querySelector(`.pb[data-p="${p}"]`));
-        document.getElementById('blind-hero').className = p === 'blind' ? 'blind-hero show' : 'blind-hero';
+        pick(document.querySelector(`.profile-btn[data-p="${p}"]`));
+        document.getElementById('blind-hero').classList.toggle('show', p === 'blind');
         _step = 1;
         speak(p + ' selected. Now please say your name. For example, my name is Priya.');
         return;
       }
     }
-    speak('Please say your situation first — blind, dyslexic, ADHD, deaf, motor, or standard.');
+    speak('Please say your profile. For example, say blind, dyslexic, ADHD, deaf, motor, or standard.');
     return;
   }
-
-  // ── STEP 1: waiting for name ──
+  
   if (_step === 1) {
-    const nm = txt.match(/(?:my name is|i am|i'm|call me|name is)\s+([a-zA-Z][a-zA-Z ]{1,28})/i);
+    const nm = txt.match(/(?:my name is|i am|i'm|call me|name is)\s+([a-z ]+)/i);
     if (nm) {
-      const raw = nm[1].trim();
-      if (!Object.values(PMAP).flat().some(w => raw.toLowerCase().startsWith(w))) {
-        const cap = raw.replace(/\b\w/g, c => c.toUpperCase());
-        document.getElementById('uname').value = cap;
-        onName();
-        _step = 2;
-        speak('Welcome ' + cap + '! Entering now.', enter);
-        return;
-      }
-    }
-    // Maybe they said just a plain name without prefix
-    const plain = txt.trim().replace(/[^a-zA-Z ]/g, '').trim();
-    if (plain && plain.split(' ').length <= 3 && !Object.values(PMAP).flat().some(w => plain.toLowerCase().includes(w))) {
-      const cap = plain.replace(/\b\w/g, c => c.toUpperCase());
+      const cap = nm[1].replace(/\b\w/g, c => c.toUpperCase()).trim();
       document.getElementById('uname').value = cap;
       onName();
       _step = 2;
-      speak('Welcome ' + cap + '! Entering now.', enter);
+      speak('Welcome ' + cap + '! Say enter to continue.');
       return;
+    }
+    for (const [p, words] of Object.entries(PMAP)) {
+      if (words.some(w => txt.includes(w))) {
+        pick(document.querySelector(`.profile-btn[data-p="${p}"]`));
+        document.getElementById('blind-hero').classList.toggle('show', p === 'blind');
+        speak('Changed to ' + p + '. Now say your name.');
+        return;
+      }
     }
     speak('Please say your name. For example, my name is Priya.');
     return;
   }
-
-  // ── STEP 2: both done, waiting for enter ──
-  if (/\b(enter|start|go|begin|open)\b/.test(txt)) { enter(); return; }
-}
-
-function speakStep(cb) {
-  if (_step === 0) {
-    speak(
-      'Welcome to Brainies. ' +
-      'First, tell me your situation — say blind, dyslexic, ADHD, deaf, motor, or standard.',
-      cb
-    );
-  } else if (_step === 1) {
-    speak('Now say your name. For example, my name is Priya.', cb);
-  } else {
-    speak('All set! Say enter to open the app, or click Enter Brainies.', cb);
+  
+  if (_step === 2) {
+    if (/\b(enter|go|start|continue|done)\b/.test(txt)) { enter(); return; }
+    speak('Say enter to continue, or help for instructions.');
   }
 }
 
-function speakInstructions(cb) {
-  _step = 0;
-  speakStep(cb);
+function speakStep() {
+  if (_step === 0) speak('Step 1: say your profile type. For example, say blind, dyslexic, ADHD, deaf, motor, or standard.');
+  else if (_step === 1) speak('Step 2: say your name. For example, my name is Priya.');
+  else speak('Step 3: say enter to continue, or click the button.');
 }
 
-/* ── UI */
-function pick(btn) {
-  if (!btn) return;
-  prof = btn.dataset.p;
-  document.querySelectorAll('.pb').forEach(b => { b.classList.remove('sel'); b.setAttribute('aria-pressed','false'); });
-  btn.classList.add('sel');
-  btn.setAttribute('aria-pressed','true');
+/* ═══════════════════════════════════════════════════════════
+   UI ACTIONS
+═══════════════════════════════════════════════════════════ */
+function pick(el) {
+  if (!el) return;
+  document.querySelectorAll('.profile-btn').forEach(b => {
+    b.classList.remove('selected');
+    b.setAttribute('aria-pressed', 'false');
+  });
+  el.classList.add('selected');
+  el.setAttribute('aria-pressed', 'true');
+  prof = el.dataset.p;
+  localStorage.setItem('brainies_profile', prof);
+  if (_step === 0) _step = 1;
+  checkReady();
 }
+
 function onName() {
-  document.getElementById('uname').classList.remove('err-field');
-  document.getElementById('name-err').className = 'field-err';
-  document.getElementById('go-btn').disabled = !document.getElementById('uname').value.trim();
-}
-function changeFontSize(d) { fs = Math.max(12,Math.min(26,fs+d)); document.documentElement.style.fontSize = fs+'px'; }
-function toggleTheme() {
-  const light = document.body.classList.toggle('light');
-  document.getElementById('theme-btn').textContent = light ? '☀️' : '🌙';
-  localStorage.setItem('brainies_theme', light ? 'light' : 'dark');
+  const v = document.getElementById('uname').value.trim();
+  if (v) {
+    document.getElementById('name-err').classList.remove('show');
+    document.getElementById('uname').classList.remove('error');
+    localStorage.setItem('brainies_name', v);
+  }
+  checkReady();
 }
 
-/* ── ENTER — fire-and-forget profile save, no await blocking navigation */
-let _entering = false;
+function checkReady() {
+  const name = document.getElementById('uname').value.trim();
+  document.getElementById('go-btn').disabled = !name;
+}
+
+function changeFontSize(d) {
+  fs = Math.max(14, Math.min(26, fs + d));
+  document.body.style.fontSize = fs + 'px';
+}
+
+function toggleTheme() {
+  const isLight = document.body.classList.toggle('light');
+  document.getElementById('theme-btn').innerHTML = isLight ? '<span aria-hidden="true">&#9788;</span>' : '<span aria-hidden="true">&#9789;</span>';
+  localStorage.setItem('brainies_theme', isLight ? 'light' : 'dark');
+}
+
 function enter() {
-  if (_entering) return; // prevent double-fire from simultaneous voice+click
   const name = document.getElementById('uname').value.trim();
   if (!name) {
-    document.getElementById('uname').classList.add('err-field');
-    document.getElementById('name-err').className = 'field-err show';
-    speak('Please say your name first.');
+    document.getElementById('name-err').classList.add('show');
+    document.getElementById('uname').classList.add('error');
+    speak('Please enter your name.');
     return;
   }
-  _entering = true;
-  speak('Welcome ' + name + '! Opening Brainies.');
-  document.getElementById('go-txt').textContent = 'Entering...';
-  document.getElementById('spin').style.display = 'inline-block';
+  
   document.getElementById('go-btn').disabled = true;
-
-  let sid = localStorage.getItem('brainies_sid');
-  if (!sid) { sid = 'stu_' + Math.random().toString(36).substr(2,6); localStorage.setItem('brainies_sid',sid); }
-  localStorage.setItem('brainies_profile', prof);
+  document.getElementById('spin').style.display = 'inline-block';
+  document.getElementById('go-txt').textContent = 'Entering...';
+  
   localStorage.setItem('brainies_name', name);
-
-  fetch(API+'/save-profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student_id:sid,profile:prof,name})}).catch(()=>{});
-  setTimeout(() => { window.location.href = 'index.html'; }, 800);
+  localStorage.setItem('brainies_profile', prof);
+  localStorage.setItem('brainies_loggedin', '1');
+  
+  fetch(API + '/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, profile: prof }),
+    signal: AbortSignal.timeout(5000)
+  }).catch(() => {});
+  
+  speak('Welcome, ' + name + '!', () => {
+    window.location.href = 'index.html';
+  });
+  
+  setTimeout(() => { window.location.href = 'index.html'; }, 1500);
 }
 
-/* ── INIT — voice starts at 300ms after load (was 500ms) */
-window.addEventListener('load', () => {
-  if (localStorage.getItem('brainies_profile') && localStorage.getItem('brainies_name')) {
-    window.location.href = 'index.html'; return;
-  }
+/* ═══════════════════════════════════════════════════════════
+   INITIALIZATION
+═══════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  // Apply saved theme
   if (localStorage.getItem('brainies_theme') === 'light') {
     document.body.classList.add('light');
-    document.getElementById('theme-btn').textContent = '☀️';
+    document.getElementById('theme-btn').innerHTML = '<span aria-hidden="true">&#9788;</span>';
   }
-  pick(document.getElementById('std-btn'));
-  document.getElementById('go-btn').disabled = true;
-  // Speak full instructions first, then turn on mic after speech ends
-  setTimeout(() => { speakInstructions(startVoice); }, 300);
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && document.getElementById('uname').value.trim()) enter();
-  if (e.altKey && e.key === '+') changeFontSize(2);
-  if (e.altKey && e.key === '-') changeFontSize(-2);
-  if (e.altKey && e.key === 'v') toggleMic();
-  if (e.key === 'Escape') stopSpeak();
+  
+  // Check if already logged in
+  if (localStorage.getItem('brainies_loggedin') === '1') {
+    window.location.href = 'index.html';
+    return;
+  }
+  
+  // Start voice after delay
+  setTimeout(startVoice, 800);
+  
+  // Keyboard navigation
+  document.getElementById('uname').addEventListener('keydown', e => {
+    if (e.key === 'Enter') enter();
+  });
 });
 </script>
+
 </body>
 </html>
